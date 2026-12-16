@@ -19,23 +19,16 @@ Local MCP server (stdio) for [Actual Budget](https://actualbudget.org/). It conn
 
 ## Installation
 
-```bash
-npm install
-npm run build
-```
-
-To make the `actual-mcp-bridge` command available everywhere:
+No installation is required when using `npx`:
 
 ```bash
-npm link
+npx -y actual-mcp-bridge
 ```
 
-Or install/run the published package:
+Or install the package globally:
 
 ```bash
 npm install -g actual-mcp-bridge
-# or directly with npx
-npx -y actual-mcp-bridge
 ```
 
 ## Configuration
@@ -90,7 +83,7 @@ Configure your MCP client to start the server over stdio and pass the environmen
 }
 ```
 
-If you installed the package globally or ran `npm link`, you can use `"command": "actual-mcp-bridge"` with no arguments instead. To run from a local checkout, use `"command": "node"` and `"args": ["/path/to/actual-mcp-bridge/dist/index.js"]`. Keep credentials out of committed config files (use your client's environment-variable substitution or a secret store when available).
+If you installed the package globally, you can use `"command": "actual-mcp-bridge"` with no arguments instead. Keep credentials out of committed config files (use your client's environment-variable substitution or a secret store when available).
 
 To start in read-only mode, set `ACTUAL_READ_ONLY` to `"1"`: only the 11 read tools are registered.
 
@@ -165,12 +158,15 @@ With 145000 remaining at 2.1% and 850/month, estimate the remaining term and tot
 ## Development
 
 ```bash
+npm install
+npm run build
 npm run lint
 npm run typecheck
 npm test
-npm run build
 npm run verify   # requires Actual environment variables
 ```
+
+During development, `npm link` can expose the local `actual-mcp-bridge` command; alternatively run `node dist/index.js` directly from a checkout.
 
 ## License
 
