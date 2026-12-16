@@ -1,6 +1,6 @@
 {
   "name": "actual-mcp-bridge",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Local MCP server bridging Actual Budget (API key / OIDC token) to AI agents",
   "type": "module",
   "private": false,
