@@ -1,6 +1,6 @@
 # actual-mcp-bridge
 
-Local MCP server (stdio) for [Actual Budget](https://actualbudget.org/). It connects an AI agent (OpenCode, Claude, Cursor, etc.) to a hosted Actual instance, including behind **OIDC/Pocket ID**, using an API key or a session token. No additional network exposure is required: OpenCode starts the server locally.
+Local MCP server (stdio) for [Actual Budget](https://actualbudget.org/). It connects any MCP-compatible AI client (Claude Desktop, Claude Code, Cursor, OpenCode, etc.) to a hosted Actual instance, including behind **OIDC/Pocket ID**, using an API key or a session token. No additional network exposure is required: the MCP client starts the server locally.
 
 ## Features
 
@@ -24,10 +24,18 @@ npm install
 npm run build
 ```
 
-Optionally, to make the `actual-mcp-bridge` command available everywhere:
+To make the `actual-mcp-bridge` command available everywhere:
 
 ```bash
 npm link
+```
+
+Or install/run the published package:
+
+```bash
+npm install -g actual-mcp-bridge
+# or directly with npx
+npx -y actual-mcp-bridge
 ```
 
 ## Configuration
@@ -49,7 +57,7 @@ Environment variables:
 ### Getting an Actual API key (recommended)
 
 1. In Actual, open your budget → **Settings → General → Security → API keys**.
-2. Click **Add key**, give it a name (e.g. `opencode`), and choose the required permissions (read-only first, then write access for tags and schedules).
+2. Click **Add key**, give it a name (e.g. `actual-mcp-bridge`), and choose the required permissions (read-only first, then write access for tags and schedules).
 3. Copy the key: it is shown only once. It can be revoked at any time.
 
 If your OIDC instance does not accept an API key, you can also use the **session token** from your browser session: DevTools → **Application → IndexedDB → `actual` → `asyncStorage` → `user-token`. Note that this token grants full user access and is equivalent to a password.
@@ -61,33 +69,30 @@ set -a; source .env; set +a
 npm run verify
 ```
 
-## OpenCode configuration
+## MCP client configuration
 
-In `opencode.jsonc` (global or project):
+Configure your MCP client to start the server over stdio and pass the environment variables above. With `npx`, a minimal configuration looks like this (field names depend on the client, e.g. `mcpServers` for Claude Desktop/Cursor-style clients):
 
 ```jsonc
 {
-  "$schema": "https://opencode.ai/config.json",
-  "mcp": {
-    "servers": {
-      "actual": {
-        "type": "local",
-        "command": ["actual-mcp-bridge"],
-        "environment": {
-          "ACTUAL_SERVER_URL": "https://actual.example.com",
-          "ACTUAL_BUDGET_SYNC_ID": "{env:ACTUAL_BUDGET_SYNC_ID}",
-          "ACTUAL_SESSION_TOKEN": "{env:ACTUAL_SESSION_TOKEN}",
-          "ACTUAL_READ_ONLY": "0"
-        }
+  "mcpServers": {
+    "actual": {
+      "command": "npx",
+      "args": ["-y", "actual-mcp-bridge"],
+      "env": {
+        "ACTUAL_SERVER_URL": "https://actual.example.com",
+        "ACTUAL_BUDGET_SYNC_ID": "<your-sync-id>",
+        "ACTUAL_SESSION_TOKEN": "<your-api-key-or-session-token>",
+        "ACTUAL_READ_ONLY": "0"
       }
     }
   }
 }
 ```
 
-After running `npm link` (or installing the published package globally with `npm install -g actual-mcp-bridge`), use `"command": ["actual-mcp-bridge"]`. Export `ACTUAL_BUDGET_SYNC_ID` and `ACTUAL_SESSION_TOKEN` in your shell before starting OpenCode. If you prefer not to link/install globally, point `command` at your local `node` executable and `dist/index.js` path.
+If you installed the package globally or ran `npm link`, you can use `"command": "actual-mcp-bridge"` with no arguments instead. To run from a local checkout, use `"command": "node"` and `"args": ["/path/to/actual-mcp-bridge/dist/index.js"]`. Keep credentials out of committed config files (use your client's environment-variable substitution or a secret store when available).
 
-To start in read-only mode, set `"ACTUAL_READ_ONLY": "1"`: only the 11 read tools are registered.
+To start in read-only mode, set `ACTUAL_READ_ONLY` to `"1"`: only the 11 read tools are registered.
 
 ## MCP tools
 
@@ -155,7 +160,7 @@ With 145000 remaining at 2.1% and 850/month, estimate the remaining term and tot
 - Credentials are read from the environment and never written to the cache.
 - The local budget cache contains your data: it is created with `0700` permissions and lives outside the Git repository.
 - Prefer a revocable API key and start with `ACTUAL_READ_ONLY=1` before enabling writes.
-- Data returned to the agent is sent to the model provider used by OpenCode.
+- Data returned to the agent is sent to the model provider configured in your MCP client.
 
 ## Development
 
