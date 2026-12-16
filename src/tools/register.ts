@@ -1,6 +1,7 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { ActualClient } from '../actual/client.js';
 import type { Config } from '../config.js';
+import { registerCategoryTools } from './categories.js';
 import { registerContextTools } from './context.js';
 import { registerRuleTools } from './rules.js';
 import { registerScheduleTools } from './schedules.js';
@@ -16,6 +17,7 @@ export function registerTools(
   registerTransactionTools(server, client, config.readOnly);
   registerScheduleTools(server, client, config.readOnly);
   if (!config.readOnly) {
+    registerCategoryTools(server, client);
     registerTagTools(server, client);
     registerRuleTools(server, client);
   }

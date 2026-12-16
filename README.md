@@ -42,7 +42,7 @@ Environment variables:
 | `ACTUAL_SESSION_TOKEN` | yes* | Budget API key (recommended) or browser session token. `ACTUAL_API_KEY` is accepted as an alias. |
 | `ACTUAL_PASSWORD` | yes* | Server password, only for instances without enforced OIDC |
 | `ACTUAL_BUDGET_PASSWORD` | no | Budget encryption password if the budget is end-to-end encrypted |
-| `ACTUAL_DATA_DIR` | no | Local budget cache (default: `$XDG_DATA_HOME/actual-mcp-bridge` or `~/.local/share/actual-mcp-bridge`) |
+| `ACTUAL_DATA_DIR` | no | Base local budget cache (default: `$XDG_DATA_HOME/actual-mcp-bridge` or `~/.local/share/actual-mcp-bridge`). When unset, each server process uses an isolated subdirectory to avoid concurrent MCP instances sharing a cache; when set explicitly, that directory is used as-is. |
 | `ACTUAL_READ_ONLY` | no | `1`/`true` to hide all write tools (default: `false`) |
 
 \* `ACTUAL_SESSION_TOKEN` or `ACTUAL_PASSWORD` is required.
@@ -114,6 +114,8 @@ To start in read-only mode, set `ACTUAL_READ_ONLY` to `"1"`: only the 11 read to
 | `update_transaction` | Update category, payee, notes, cleared flag, amount or date of one transaction. |
 | `bulk_update_transactions` | Bulk update category, payee and/or cleared flag on 1 to 200 transactions. |
 | `create_rule` / `delete_rule` | Create/delete categorization rules. |
+| `create_category` / `update_category` / `delete_category` | Create, rename/move/hide or delete categories (optional `transfer_category`; deletion requires preview + `confirm=true`). |
+| `create_category_group` / `update_category_group` / `delete_category_group` | Manage category groups (deletion requires preview + `confirm=true`). |
 | `create_schedule` / `update_schedule` / `delete_schedule` | Manage recurring or one-off scheduled transactions. |
 
 ### Conventions
