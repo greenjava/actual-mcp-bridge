@@ -175,7 +175,7 @@ export function registerTransactionTools(
           await client.runWrite(async () => {
             const [accounts, categories, payees] = await Promise.all([
               api.getAccounts(),
-              api.getCategories({ hidden: true }),
+              api.getCategories(),
               api.getPayees(),
             ]);
             if (args.category !== undefined) {
@@ -265,7 +265,7 @@ export function registerTransactionTools(
         const result = await client.runWrite(async () => {
           const [accounts, categories, payees] = await Promise.all([
             api.getAccounts(),
-            api.getCategories({ hidden: true }),
+            api.getCategories(),
             api.getPayees(),
           ]);
           const fields: Record<string, unknown> = {};

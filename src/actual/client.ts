@@ -1,4 +1,6 @@
-import { chmodSync, mkdirSync } from 'node:fs';
+import { randomUUID } from 'node:crypto';
+import { chmodSync, mkdirSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
 import * as api from '@actual-app/api';
 import type {
   APIAccountEntity,
@@ -32,8 +34,17 @@ export class ActualClient {
   private queue: Promise<unknown> = Promise.resolve();
   private initialized = false;
   private shuttingDown = false;
+  private readonly dataDir: string;
 
-  constructor(private readonly config: Config) {}
+  constructor(private readonly config: Config) {
+    // MCP clients can start several server processes concurrently (one per
+    // workspace/session). Sharing one budget cache would corrupt the SQLite
+    // sync state, so use an isolated directory per process unless the user
+    // explicitly configured ACTUAL_DATA_DIR.
+    this.dataDir = config.dataDirExplicit
+      ? config.dataDir
+      : join(config.dataDir, `instance-${process.pid}-${randomUUID()}`);
+  }
 
   private enqueue<T>(task: () => Promise<T>): Promise<T> {
     const run = this.queue.then(task, task);
@@ -55,22 +66,22 @@ export class ActualClient {
   }
 
   private async initialize(): Promise<void> {
-    mkdirSync(this.config.dataDir, { recursive: true, mode: 0o700 });
+    mkdirSync(this.dataDir, { recursive: true, mode: 0o700 });
     try {
-      chmodSync(this.config.dataDir, 0o700);
+      chmodSync(this.dataDir, 0o700);
     } catch {
       // Best effort: the directory may live on a filesystem without POSIX modes.
     }
 
     if (this.config.sessionToken) {
       await api.init({
-        dataDir: this.config.dataDir,
+        dataDir: this.dataDir,
         serverURL: this.config.serverUrl,
         sessionToken: this.config.sessionToken,
       });
     } else if (this.config.password) {
       await api.init({
-        dataDir: this.config.dataDir,
+        dataDir: this.dataDir,
         serverURL: this.config.serverUrl,
         password: this.config.password,
       });
@@ -130,6 +141,13 @@ export class ActualClient {
       } catch {
         // Ignore shutdown errors.
       }
+      if (!this.config.dataDirExplicit) {
+        try {
+          rmSync(this.dataDir, { recursive: true, force: true });
+        } catch {
+          // Ignore cleanup errors.
+        }
+      }
       this.initialized = false;
       this.ready = undefined;
     });
@@ -138,8 +156,8 @@ export class ActualClient {
   private async fetchContextInternal(): Promise<ContextData> {
     const [accounts, categoryGroups, categories, payees, tags] = await Promise.all([
       api.getAccounts(),
-      api.getCategoryGroups({ hidden: true }),
-      api.getCategories({ hidden: true }),
+      api.getCategoryGroups(),
+      api.getCategories(),
       api.getPayees(),
       api.getTags(),
     ]);

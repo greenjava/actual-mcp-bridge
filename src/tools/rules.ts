@@ -65,8 +65,8 @@ export function registerRuleTools(server: McpServer, client: ActualClient): void
         const result = await client.runWrite(async () => {
           const [accounts, categories, groups, payees] = await Promise.all([
             api.getAccounts(),
-            api.getCategories({ hidden: true }),
-            api.getCategoryGroups({ hidden: true }),
+            api.getCategories(),
+            api.getCategoryGroups(),
             api.getPayees(),
           ]);
 

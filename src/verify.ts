@@ -9,7 +9,7 @@ async function main(): Promise<void> {
     const context = await client.runRead(async () => {
       const [accounts, categories, payees, tags, schedules, version] = await Promise.all([
         api.getAccounts(),
-        api.getCategories({ hidden: true }),
+        api.getCategories(),
         api.getPayees(),
         api.getTags(),
         api.getSchedules(),

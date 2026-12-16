@@ -31,8 +31,8 @@ export function registerContextTools(server: McpServer, client: ActualClient): v
           const [accounts, categoryGroups, categories, payees, tags, schedules, prefs] =
             await Promise.all([
               api.getAccounts(),
-              api.getCategoryGroups({ hidden: Boolean(include_hidden_categories) }),
-              api.getCategories({ hidden: Boolean(include_hidden_categories) }),
+              api.getCategoryGroups(),
+              api.getCategories(),
               api.getPayees(),
               api.getTags(),
               api.getSchedules(),
@@ -41,6 +41,12 @@ export function registerContextTools(server: McpServer, client: ActualClient): v
           const visibleAccounts = include_closed_accounts
             ? accounts
             : accounts.filter(account => !account.closed);
+          const visibleCategories = include_hidden_categories
+            ? categories
+            : categories.filter(category => !category.hidden);
+          const visibleGroups = include_hidden_categories
+            ? categoryGroups
+            : categoryGroups.filter(group => !group.hidden);
           const balances = new Map<string, number>();
           for (const account of accounts) {
             const transactions = (await api.getTransactions(
@@ -69,17 +75,13 @@ export function registerContextTools(server: McpServer, client: ActualClient): v
             transferPayeeIds: new Set(payees.filter(p => p.transfer_acct).map(p => p.id)),
           };
 
-          const groupsWithCategories = categoryGroups.map(group => ({
+          const groupsWithCategories = visibleGroups.map(group => ({
             id: group.id,
             name: group.name,
             is_income: Boolean(group.is_income),
             hidden: Boolean(group.hidden),
-            categories: categories
-              .filter(
-                category =>
-                  category.group_id === group.id &&
-                  (include_hidden_categories || !category.hidden),
-              )
+            categories: visibleCategories
+              .filter(category => category.group_id === group.id)
               .map(category => ({
                 id: category.id,
                 name: category.name,

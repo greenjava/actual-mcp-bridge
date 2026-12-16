@@ -111,8 +111,8 @@ export function registerScheduleTools(
         const result = await client.runRead(async () => {
           const [accounts, categories, groups, payees, tags, schedules] = await Promise.all([
             api.getAccounts(),
-            api.getCategories({ hidden: true }),
-            api.getCategoryGroups({ hidden: true }),
+            api.getCategories(),
+            api.getCategoryGroups(),
             api.getPayees(),
             api.getTags(),
             api.getSchedules(),

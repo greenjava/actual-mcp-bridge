@@ -15,6 +15,7 @@ test('loadConfig builds config from required env', () => {
   assert.equal(config.password, undefined);
   assert.equal(config.budgetSyncId, 'sync-id-123');
   assert.equal(config.dataDir, '/tmp/actual-cache');
+  assert.equal(config.dataDirExplicit, true);
   assert.equal(config.readOnly, false);
 });
 

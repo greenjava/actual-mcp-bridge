@@ -8,6 +8,7 @@ export type Config = {
   budgetSyncId: string;
   budgetPassword?: string;
   dataDir: string;
+  dataDirExplicit: boolean;
   readOnly: boolean;
 };
 
@@ -62,13 +63,15 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     );
   }
 
+  const explicitDataDir = optional(env.ACTUAL_DATA_DIR);
   return {
     serverUrl: serverUrl.replace(/\/+$/, ''),
     sessionToken,
     password: sessionToken ? undefined : password,
     budgetSyncId,
     budgetPassword: optional(env.ACTUAL_BUDGET_PASSWORD ?? env.ACTUAL_ENCRYPTION_PASSWORD),
-    dataDir: optional(env.ACTUAL_DATA_DIR) ?? defaultDataDir(),
+    dataDir: explicitDataDir ?? defaultDataDir(),
+    dataDirExplicit: explicitDataDir !== undefined,
     readOnly: parseBoolean(env.ACTUAL_READ_ONLY, false),
   };
 }
