@@ -6,7 +6,7 @@
   "private": false,
   "license": "MIT",
   "engines": {
-    "node": ">=22"
+    "node": ">=24"
   },
   "bin": {
     "actual-mcp-bridge": "dist/index.js"

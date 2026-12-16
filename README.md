@@ -13,7 +13,7 @@ Local MCP server (stdio) for [Actual Budget](https://actualbudget.org/). It conn
 
 ## Requirements
 
-- Node.js **22 or newer**
+- Node.js **24 or newer**
 - An Actual Budget server ≥ 26.12 (per-budget API keys)
 - A budget synced to the server (Sync ID)
 
