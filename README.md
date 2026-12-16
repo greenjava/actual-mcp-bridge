@@ -177,9 +177,20 @@ npm run verify   # requires Actual environment variables
   - publishes the scoped package `@<owner>/actual-mcp-bridge` to GitHub Packages;
   - creates a GitHub Release with the generated changelog.
 - Required GitHub configuration for the `Release` workflow:
-  - for npmjs.org: either an `NPM_TOKEN` repository secret or npm Trusted Publishing configured for this repository and the `release.yml` workflow;
+  - for npmjs.org: either an `NPM_TOKEN` repository secret or npm Trusted Publishing configured for this repository and the `release.yml` workflow (interactive first publish required, see below);
   - for GitHub Packages: no extra secret is needed; the workflow uses the automatically provided `GITHUB_TOKEN` with `packages: write`;
   - the `CI` workflow (`lint` / `test`) needs no repository secrets or variables.
+
+### First npm publish and Trusted Publishing
+
+npm Trusted Publishing can only be configured once the package exists on npmjs.org, so the very first version must be published manually (interactive login with 2FA):
+
+```bash
+npm login
+npm publish --access public
+```
+
+Then, on npmjs.com → package settings → **Trusted publishing**, add a GitHub Actions publisher with the repository, workflow filename `release.yml`, and allow `npm publish` (Direct publish) in addition to the default stage publish permission. Subsequent releases can then run from the tag workflow without any `NPM_TOKEN` secret. The release workflow uses Node 24 (npm CLI ≥ 11.5.1 required for OIDC) and injects `repository.url` dynamically for provenance matching.
 - Installing the GitHub Packages copy with `npx` requires a `.npmrc` authenticated with a token having `read:packages`:
   ```ini
   @<owner>:registry=https://npm.pkg.github.com
