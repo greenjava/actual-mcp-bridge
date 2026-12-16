@@ -225,7 +225,7 @@ export function registerTransactionTools(
               throw new Error(`Unknown transaction id "${args.transaction_id}"`);
             }
 
-            await api.updateTransaction(args.transaction_id, fields as never);
+            await api.updateTransaction(args.transaction_id, fields);
             return {
               updated: true,
               id: args.transaction_id,
@@ -290,7 +290,7 @@ export function registerTransactionTools(
           }
           findTransactionsIndex(accounts, transactionsByAccount, ids);
           for (const id of ids) {
-            await api.updateTransaction(id, fields as never);
+            await api.updateTransaction(id, fields);
           }
           return { updated: ids.length, transaction_ids: ids, changes: fields };
         });
@@ -490,12 +490,13 @@ export function registerTransactionTools(
           const groups = formatted.categoryGroups as Array<Record<string, unknown>>;
           formatted.categoryGroups = groups
             .filter(group => !group.hidden)
-            .map(group => ({
-              ...group,
-              categories: (group.categories as Array<Record<string, unknown>> | undefined)?.filter(
-                category => !category.hidden,
-              ),
-            }));
+            .map(group =>
+              Object.assign({}, group, {
+                categories: (group.categories as Array<Record<string, unknown>> | undefined)?.filter(
+                  category => !category.hidden,
+                ),
+              }),
+            );
         }
         return jsonResult(formatted);
       }),
@@ -529,11 +530,11 @@ export function registerTransactionTools(
           throw new Error(`Invalid table name "${table}"`);
         }
         const result = await client.runRead(async () => {
-          let query = api.q(table as never);
+          let query = api.q(table);
           if (args.filter) query = query.filter(args.filter);
-          if (args.select) query = query.select(args.select as never);
-          if (args.group_by) query = query.groupBy(args.group_by as never);
-          if (args.order_by) query = query.orderBy(args.order_by as never);
+          if (args.select) query = query.select(args.select);
+          if (args.group_by) query = query.groupBy(args.group_by);
+          if (args.order_by) query = query.orderBy(args.order_by);
           if (args.raw) query = query.raw();
           if (args.with_dead) query = query.withDead();
           query = query.limit(args.limit ?? 200);

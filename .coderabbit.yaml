@@ -1,0 +1,58 @@
+language: en-US
+early_access: false
+
+reviews:
+  profile: chill
+  request_changes_workflow: false
+  high_level_summary: true
+  high_level_summary_placeholder: "@coderabbitai summary"
+  poem: false
+  review_status: true
+  collapse_walkthrough: false
+  sequence_diagrams: false
+  changed_files_summary: true
+  estimate_code_review_effort: true
+  assess_linked_issues: true
+  related_issues: true
+  related_prs: true
+  suggested_labels: true
+  suggested_reviewers: false
+  auto_review:
+    enabled: true
+    drafts: false
+    auto_incremental_review: true
+    base_branches:
+      - "^dev$"
+      - "^main$"
+  path_filters:
+    - "!dist/**"
+    - "!node_modules/**"
+    - "!package-lock.json"
+  path_instructions:
+    - path: "src/**/*.ts"
+      instructions: |
+        This is a local stdio MCP server bridging Actual Budget via @actual-app/api.
+        Focus review on:
+        - MCP tool schemas, input validation and clear error reporting.
+        - Safety: ACTUAL_READ_ONLY must completely hide write tools; destructive tools must keep preview + confirm semantics; writes must remain serialized and synced.
+        - Consistent conversion between decimal currency units and integer cents, and YYYY-MM-DD date validation.
+        - Authentication handling (API key / session token / password) without logging secrets.
+        - Avoiding unsafe casts or corrupted local budget caches.
+    - path: "test/**/*.ts"
+      instructions: |
+        Check that tests are deterministic, cover edge cases and error paths, and do not require real credentials or network access.
+    - path: ".github/workflows/**"
+      instructions: |
+        Verify least-privilege permissions, correct action versions, safe handling of tokens/secrets and idempotent release steps.
+  tools:
+    actionlint:
+      enabled: true
+    zizmor:
+      enabled: true
+    gitleaks:
+      enabled: true
+    markdownlint:
+      enabled: true
+
+chat:
+  auto_reply: true

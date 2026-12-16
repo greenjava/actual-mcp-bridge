@@ -1,3 +1,4 @@
+import type { getBudgetMonth } from '@actual-app/api';
 import { utils } from '@actual-app/api';
 import type {
   APIAccountEntity,
@@ -177,7 +178,7 @@ export function formatSchedule(
     date: schedule.date,
     next_date: schedule.next_date ?? null,
     completed: Boolean(schedule.completed),
-    posts_transaction: Boolean(schedule.posts_transaction),
+    posts_transaction: schedule.posts_transaction,
     rule_id: schedule.rule ?? null,
   };
 }
@@ -197,7 +198,9 @@ export function formatCategoryGroup(group: APICategoryGroupEntity): Record<strin
   };
 }
 
-export function formatBudgetMonth(monthData: Awaited<ReturnType<typeof import('@actual-app/api')['getBudgetMonth']>>): Record<string, unknown> {
+export function formatBudgetMonth(
+  monthData: Awaited<ReturnType<typeof getBudgetMonth>>,
+): Record<string, unknown> {
   return {
     month: monthData.month,
     incomeAvailable: centsToAmount(monthData.incomeAvailable),

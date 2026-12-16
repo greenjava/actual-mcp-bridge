@@ -87,7 +87,7 @@ async function resolveOrCreatePayee(
     if (!createIfMissing) throw error;
     const name = ref.trim();
     if (!name) throw new Error('Payee name cannot be empty', { cause: error });
-    const id = await api.createPayee({ name } as never);
+    const id = await api.createPayee({ name });
     return { id, name, created: true };
   }
 }
@@ -157,7 +157,7 @@ export function registerScheduleTools(
           const schedules = await api.getSchedules();
           const schedule = resolveSchedule(args.schedule, schedules);
           const dates = await api.getScheduleDates(
-            schedule.date as never,
+            schedule.date,
             {
               ...(start ? { start } : {}),
               ...(end ? { end } : {}),
@@ -203,13 +203,13 @@ export function registerScheduleTools(
     },
     async (args) =>
       runTool(async () => {
-        const scheduleDate = buildScheduleDate(args as ScheduleDateInput);
+        const scheduleDate = buildScheduleDate(args);
         const result = await client.runWrite(async () => {
           const [accounts, payees] = await Promise.all([api.getAccounts(), api.getPayees()]);
           const account = resolveAccount(args.account, accounts);
           const payee = await resolveOrCreatePayee(
             args.payee,
-            payees as never,
+            payees,
             args.create_payee !== false,
           );
           const id = await api.createSchedule({
@@ -315,7 +315,7 @@ export function registerScheduleTools(
             fields.payee = (
               await resolveOrCreatePayee(
                 args.payee,
-                payees as never,
+                payees,
                 args.create_payee !== false,
               )
             ).id;
@@ -329,7 +329,7 @@ export function registerScheduleTools(
           if (Object.keys(fields).length === 0) {
             throw new Error('No schedule fields to update');
           }
-          await api.updateSchedule(schedule.id, fields as never);
+          await api.updateSchedule(schedule.id, fields);
           return { id: schedule.id, updated_fields: Object.keys(fields) };
         });
         return jsonResult({ updated: result });
@@ -474,7 +474,7 @@ export function registerScheduleTools(
           };
           const formattedSchedules = [];
           for (const candidate of matchingSchedules) {
-            const datesPreview = await api.getScheduleDates(candidate.date as never, { count: 3 });
+            const datesPreview = await api.getScheduleDates(candidate.date, { count: 3 });
             formattedSchedules.push({
               ...formatSchedule(candidate, lookup),
               next_occurrences: datesPreview,
@@ -485,7 +485,7 @@ export function registerScheduleTools(
           if (args.remaining_balance !== undefined) {
             const scheduleAmount =
               matchingSchedules.length === 1 && typeof matchingSchedules[0]!.amount === 'number'
-                ? Math.abs(centsToAmount(matchingSchedules[0]!.amount as number))
+                ? Math.abs(centsToAmount(matchingSchedules[0]!.amount))
                 : undefined;
             const payment =
               args.monthly_payment ?? scheduleAmount ?? averageMonthlyPayment;

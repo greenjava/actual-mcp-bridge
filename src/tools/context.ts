@@ -41,7 +41,7 @@ export function registerContextTools(server: McpServer, client: ActualClient): v
             : accounts.filter(account => !account.closed);
           const balances = new Map<string, number>();
           for (const account of accounts) {
-            balances.set(account.id, centsToAmount(Number(await api.getAccountBalance(account.id))));
+            balances.set(account.id, centsToAmount(await api.getAccountBalance(account.id)));
           }
           const lookup: LookupContext = {
             accounts,

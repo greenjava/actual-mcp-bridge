@@ -35,7 +35,7 @@ export function assertDate(value: string, field: string): string {
     throw new Error(`${field} must use YYYY-MM-DD format, got "${value}"`);
   }
   const [year, month, day] = value.split('-').map(Number);
-  const date = new Date(Date.UTC(year!, month! - 1, day!));
+  const date = new Date(Date.UTC(year!, month! - 1, day));
   if (
     date.getUTCFullYear() !== year ||
     date.getUTCMonth() + 1 !== month ||

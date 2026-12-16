@@ -214,7 +214,7 @@ export function resolveAccount(
   kind = 'account',
 ): APIAccountEntity {
   const byId = accounts.find(a => a.id === ref);
-  if (byId) return byId as APIAccountEntity;
+  if (byId) return byId;
   const lower = normalizeName(ref);
   const matches = accounts.filter(a => normalizeName(a.name) === lower);
   if (matches.length === 1) return matches[0] as APIAccountEntity;
@@ -248,7 +248,7 @@ export function resolveCategoryGroup(
   groups: Pick<APICategoryGroupEntity, 'id' | 'name'>[],
 ): APICategoryGroupEntity {
   const byId = groups.find(g => g.id === ref);
-  if (byId) return byId as APICategoryGroupEntity;
+  if (byId) return byId;
   const lower = normalizeName(ref);
   const matches = groups.filter(g => normalizeName(g.name) === lower);
   if (matches.length === 1) return matches[0] as APICategoryGroupEntity;
@@ -263,7 +263,7 @@ export function resolvePayee(
   payees: Pick<APIPayeeEntity, 'id' | 'name'>[],
 ): APIPayeeEntity {
   const byId = payees.find(p => p.id === ref);
-  if (byId) return byId as APIPayeeEntity;
+  if (byId) return byId;
   const lower = normalizeName(ref);
   const matches = payees.filter(p => normalizeName(p.name) === lower);
   if (matches.length === 1) return matches[0] as APIPayeeEntity;
@@ -276,7 +276,7 @@ export function resolvePayee(
 export function resolveTag(ref: string, tags: Pick<APITagEntity, 'id' | 'tag'>[]): APITagEntity {
   const normalized = ref.replace(/^#+/, '');
   const byId = tags.find(t => t.id === ref);
-  if (byId) return byId as APITagEntity;
+  if (byId) return byId;
   const matches = tags.filter(t => t.tag === normalized);
   if (matches.length === 1) return matches[0] as APITagEntity;
   throw new Error(
