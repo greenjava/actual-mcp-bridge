@@ -173,9 +173,19 @@ npm run verify   # requires Actual environment variables
 - Pushing a tag matching `v*.*.*` (for example `v0.1.0`, matching `package.json` version) runs the `Release` workflow:
   - runs the CI checks;
   - generates release notes/changelog from commits since the previous tag;
-  - publishes the package to the npm registry with provenance;
+  - publishes the package to the npm registry as `actual-mcp-bridge` with provenance, so consumers can use `npx -y actual-mcp-bridge`;
+  - publishes the scoped package `@<owner>/actual-mcp-bridge` to GitHub Packages;
   - creates a GitHub Release with the generated changelog.
-- For npm publishing, configure either an `NPM_TOKEN` repository secret or npm Trusted Publishing for this repository and the `release.yml` workflow.
+- Required GitHub configuration for the `Release` workflow:
+  - for npmjs.org: either an `NPM_TOKEN` repository secret or npm Trusted Publishing configured for this repository and the `release.yml` workflow;
+  - for GitHub Packages: no extra secret is needed; the workflow uses the automatically provided `GITHUB_TOKEN` with `packages: write`;
+  - the `CI` workflow (`lint` / `test`) needs no repository secrets or variables.
+- Installing the GitHub Packages copy with `npx` requires a `.npmrc` authenticated with a token having `read:packages`:
+  ```ini
+  @<owner>:registry=https://npm.pkg.github.com
+  //npm.pkg.github.com/:_authToken=${GITHUB_TOKEN}
+  ```
+  then `npx -y @<owner>/actual-mcp-bridge`. The npmjs.org package is the simpler option for public `npx` use.
 
 ## License
 

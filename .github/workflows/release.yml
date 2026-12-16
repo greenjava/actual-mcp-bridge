@@ -8,6 +8,7 @@ on:
 permissions:
   contents: write
   id-token: write
+  packages: write
 
 jobs:
   ci:
@@ -68,6 +69,23 @@ jobs:
             npm config set //registry.npmjs.org/:_authToken "${NPM_TOKEN}" --location=user
           fi
           npm publish --provenance --access public
+
+      - name: Publish package to GitHub Packages
+        env:
+          NODE_AUTH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          owner="${GITHUB_REPOSITORY_OWNER,,}"
+          npm config set "@${owner}:registry" "https://npm.pkg.github.com" --location=user
+          npm config set //npm.pkg.github.com/:_authToken "${NODE_AUTH_TOKEN}" --location=user
+          PACKAGE_SCOPE="${owner}" node -e "
+            const fs = require('node:fs');
+            const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+            pkg.name = '@' + process.env.PACKAGE_SCOPE + '/actual-mcp-bridge';
+            if (pkg.publishConfig) delete pkg.publishConfig.provenance;
+            fs.writeFileSync('package.json', JSON.stringify(pkg, null, 2) + '\n');
+          "
+          npm publish --registry https://npm.pkg.github.com --access public
 
       - name: Create GitHub release
         env:
