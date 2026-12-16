@@ -119,6 +119,16 @@ export function flattenTransactions(
   return result;
 }
 
+export function sumAccountBalanceCents(
+  transactions: TransactableTransaction[],
+  accountId: string,
+): number {
+  return flattenTransactions(transactions, accountId).reduce(
+    (sum, transaction) => sum + transaction.amount,
+    0,
+  );
+}
+
 export function formatTransaction(
   transaction: FlatTransaction,
   context: LookupContext,

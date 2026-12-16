@@ -8,6 +8,7 @@ import {
   flattenTransactions,
   formatTransaction,
   startOfMonthsAgo,
+  sumAccountBalanceCents,
 } from '../src/actual/format.js';
 
 test('amount helpers convert between currency units and integer cents', () => {
@@ -72,6 +73,25 @@ test('formatTransaction resolves names and tags', () => {
   assert.equal(formatted.category, 'Courses');
   assert.equal(formatted.amount, -25.9);
   assert.deepEqual(formatted.tags, ['alimentation']);
+});
+
+test('sumAccountBalanceCents includes every transaction and expands splits', () => {
+  const transactions = [
+    { id: '1', account: 'acct', date: '2026-01-01', amount: 5000 },
+    { id: '2', account: 'acct', date: '2026-01-02', amount: -1200 },
+    { id: '3', account: 'acct', date: '2026-12-17', amount: 155716 },
+    {
+      id: '4',
+      account: 'acct',
+      date: '2026-01-03',
+      amount: -1000,
+      subtransactions: [
+        { id: '4a', account: 'acct', date: '2026-01-03', amount: -600 },
+        { id: '4b', account: 'acct', date: '2026-01-03', amount: -400 },
+      ],
+    },
+  ];
+  assert.equal(sumAccountBalanceCents(transactions, 'acct'), 158516);
 });
 
 test('date helpers handle month boundaries', () => {

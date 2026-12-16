@@ -5,7 +5,9 @@ import type { ActualClient } from '../actual/client.js';
 import {
   centsToAmount,
   formatSchedule,
+  sumAccountBalanceCents,
   type LookupContext,
+  type TransactableTransaction,
 } from '../actual/format.js';
 import { parseTags } from '../actual/tags.js';
 import { jsonResult, runTool } from './shared.js';
@@ -41,7 +43,18 @@ export function registerContextTools(server: McpServer, client: ActualClient): v
             : accounts.filter(account => !account.closed);
           const balances = new Map<string, number>();
           for (const account of accounts) {
-            balances.set(account.id, centsToAmount(await api.getAccountBalance(account.id)));
+            const transactions = (await api.getTransactions(
+              account.id,
+              '1900-01-01',
+              '9999-12-31',
+            )) as unknown as TransactableTransaction[];
+            // Match the Actual UI account balance, which sums every transaction
+            // (including future-dated entries). api.getAccountBalance() excludes
+            // transactions after today and can therefore differ from the UI.
+            balances.set(
+              account.id,
+              centsToAmount(sumAccountBalanceCents(transactions, account.id)),
+            );
           }
           const lookup: LookupContext = {
             accounts,
