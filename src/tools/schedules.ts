@@ -1,7 +1,6 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import * as api from '@actual-app/api';
-import type { APIScheduleEntity } from '@actual-app/api/models';
 import {
   resolveAccount,
   resolveCategory,
@@ -87,7 +86,7 @@ async function resolveOrCreatePayee(
   } catch (error) {
     if (!createIfMissing) throw error;
     const name = ref.trim();
-    if (!name) throw new Error('Payee name cannot be empty');
+    if (!name) throw new Error('Payee name cannot be empty', { cause: error });
     const id = await api.createPayee({ name } as never);
     return { id, name, created: true };
   }
@@ -454,7 +453,7 @@ export function registerScheduleTools(
           const activeMonths = new Set(payments.map(transaction => transaction.date.slice(0, 7)));
           const averageMonthlyPayment =
             activeMonths.size > 0 ? totalPaid / activeMonths.size : 0;
-          const dates = filtered.map(transaction => transaction.date).sort();
+          const dates = filtered.map(transaction => transaction.date).toSorted();
 
           let matchingSchedules = schedule ? [schedule] : [];
           if (!schedule && (accountId || payeeId)) {

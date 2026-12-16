@@ -85,7 +85,7 @@ In `opencode.jsonc` (global or project):
 }
 ```
 
-If you ran `npm link`, you can use `"command": ["actual-mcp-bridge"]`. Export `ACTUAL_BUDGET_SYNC_ID` and `ACTUAL_SESSION_TOKEN` in your shell before starting OpenCode.
+After running `npm link` (or installing the published package globally with `npm install -g actual-mcp-bridge`), use `"command": ["actual-mcp-bridge"]`. Export `ACTUAL_BUDGET_SYNC_ID` and `ACTUAL_SESSION_TOKEN` in your shell before starting OpenCode. If you prefer not to link/install globally, point `command` at your local `node` executable and `dist/index.js` path.
 
 To start in read-only mode, set `"ACTUAL_READ_ONLY": "1"`: only the 11 read tools are registered.
 
@@ -160,11 +160,22 @@ With 145000 remaining at 2.1% and 850/month, estimate the remaining term and tot
 ## Development
 
 ```bash
+npm run lint
 npm run typecheck
 npm test
 npm run build
 npm run verify   # requires Actual environment variables
 ```
+
+## CI and releases
+
+- The `CI` workflow runs lint, typecheck, tests and build on pushes and pull requests targeting `dev` and `main`.
+- Pushing a tag matching `v*.*.*` (for example `v0.1.0`, matching `package.json` version) runs the `Release` workflow:
+  - runs the CI checks;
+  - generates release notes/changelog from commits since the previous tag;
+  - publishes the package to the npm registry with provenance;
+  - creates a GitHub Release with the generated changelog.
+- For npm publishing, configure either an `NPM_TOKEN` repository secret or npm Trusted Publishing for this repository and the `release.yml` workflow.
 
 ## License
 

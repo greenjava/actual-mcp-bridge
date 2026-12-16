@@ -31,6 +31,20 @@ const actionSchema = z.object({
   value: z.unknown(),
 });
 
+function mapConditionValue(
+  op: string,
+  value: unknown,
+  resolver: (ref: string) => string,
+): unknown {
+  if (op === 'oneOf' || op === 'notOneOf') {
+    if (!Array.isArray(value)) {
+      throw new Error(`Condition op "${op}" requires an array of values`);
+    }
+    return value.map(item => resolver(String(item)));
+  }
+  return resolver(String(value));
+}
+
 export function registerRuleTools(server: McpServer, client: ActualClient): void {
   server.registerTool(
     'create_rule',
@@ -56,20 +70,6 @@ export function registerRuleTools(server: McpServer, client: ActualClient): void
             api.getPayees(),
           ]);
 
-          const mapOneOrMany = (
-            op: string,
-            value: unknown,
-            resolver: (ref: string) => string,
-          ): unknown => {
-            if (op === 'oneOf' || op === 'notOneOf') {
-              if (!Array.isArray(value)) {
-                throw new Error(`Condition op "${op}" requires an array of values`);
-              }
-              return value.map(item => resolver(String(item)));
-            }
-            return resolver(String(value));
-          };
-
           const conditions = args.conditions.map(condition => {
             const { field, op, value } = condition;
             if (field === 'payee') {
@@ -81,7 +81,7 @@ export function registerRuleTools(server: McpServer, client: ActualClient): void
               return {
                 field,
                 op,
-                value: mapOneOrMany(op, value, ref => resolvePayee(ref, payees).id),
+                value: mapConditionValue(op, value, ref => resolvePayee(ref, payees).id),
               };
             }
             if (field === 'category') {
@@ -91,7 +91,7 @@ export function registerRuleTools(server: McpServer, client: ActualClient): void
               return {
                 field,
                 op,
-                value: mapOneOrMany(op, value, ref => resolveCategory(ref, categories).id),
+                value: mapConditionValue(op, value, ref => resolveCategory(ref, categories).id),
               };
             }
             if (field === 'category_group') {
@@ -101,7 +101,7 @@ export function registerRuleTools(server: McpServer, client: ActualClient): void
               return {
                 field,
                 op,
-                value: mapOneOrMany(op, value, ref => resolveCategoryGroup(ref, groups).id),
+                value: mapConditionValue(op, value, ref => resolveCategoryGroup(ref, groups).id),
               };
             }
             if (field === 'account') {
@@ -111,7 +111,7 @@ export function registerRuleTools(server: McpServer, client: ActualClient): void
               return {
                 field,
                 op,
-                value: mapOneOrMany(op, value, ref => resolveAccount(ref, accounts).id),
+                value: mapConditionValue(op, value, ref => resolveAccount(ref, accounts).id),
               };
             }
             if (field === 'amount') {

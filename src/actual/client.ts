@@ -113,6 +113,7 @@ export class ActualClient {
       } catch (error) {
         throw new Error(
           `Change applied locally but sync after write failed: ${error instanceof Error ? error.message : String(error)}`,
+          { cause: error },
         );
       }
       return result;

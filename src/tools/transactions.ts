@@ -6,7 +6,6 @@ import {
   resolveCategory,
   resolvePayee,
   type ActualClient,
-  type ContextData,
 } from '../actual/client.js';
 import {
   amountToCents,
@@ -19,7 +18,6 @@ import {
 } from '../actual/format.js';
 import { parseTags } from '../actual/tags.js';
 import {
-  assertDate,
   assertOptionalDate,
   jsonResult,
   monthString,
@@ -390,7 +388,7 @@ export function registerTransactionTools(
               count: value.count,
               total: Math.round(value.total * 100) / 100,
             }))
-            .sort((a, b) => Math.abs(b.total) - Math.abs(a.total));
+            .toSorted((a, b) => Math.abs(b.total) - Math.abs(a.total));
 
           return {
             start_date: startDate,
@@ -448,7 +446,7 @@ export function registerTransactionTools(
             buckets.set(key, bucket);
           }
           const rows = [...buckets.entries()]
-            .sort(([a], [b]) => a.localeCompare(b))
+            .toSorted(([a], [b]) => a.localeCompare(b))
             .map(([month, bucket]) => ({
               month,
               income: Math.round(bucket.income * 100) / 100,
