@@ -10,6 +10,7 @@ export type Config = {
   dataDir: string;
   dataDirExplicit: boolean;
   readOnly: boolean;
+  importDir?: string;
 };
 
 function parseBoolean(value: string | undefined, defaultValue = false): boolean {
@@ -73,5 +74,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     dataDir: explicitDataDir ?? defaultDataDir(),
     dataDirExplicit: explicitDataDir !== undefined,
     readOnly: parseBoolean(env.ACTUAL_READ_ONLY, false),
+    importDir: optional(env.ACTUAL_IMPORT_DIR),
   };
 }

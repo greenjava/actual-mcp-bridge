@@ -3,6 +3,7 @@ import type { ActualClient } from '../actual/client.js';
 import type { Config } from '../config.js';
 import { registerCategoryTools } from './categories.js';
 import { registerContextTools } from './context.js';
+import { registerImportTools } from './import.js';
 import { registerRuleTools } from './rules.js';
 import { registerScheduleTools } from './schedules.js';
 import { registerTagTools } from './tags.js';
@@ -18,6 +19,7 @@ export function registerTools(
   registerScheduleTools(server, client, config.readOnly);
   if (!config.readOnly) {
     registerCategoryTools(server, client);
+    registerImportTools(server, client, config);
     registerTagTools(server, client);
     registerRuleTools(server, client);
   }

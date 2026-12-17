@@ -44,6 +44,7 @@ Environment variables:
 | `ACTUAL_BUDGET_PASSWORD` | no | Budget encryption password if the budget is end-to-end encrypted |
 | `ACTUAL_DATA_DIR` | no | Base local budget cache (default: `$XDG_DATA_HOME/actual-mcp-bridge` or `~/.local/share/actual-mcp-bridge`). When unset, each server process uses an isolated subdirectory to avoid concurrent MCP instances sharing a cache; when set explicitly, that directory is used as-is. |
 | `ACTUAL_READ_ONLY` | no | `1`/`true` to hide all write tools (default: `false`) |
+| `ACTUAL_IMPORT_DIR` | no | Optional directory restricting file paths accepted by `import_transactions` |
 
 \* `ACTUAL_SESSION_TOKEN` or `ACTUAL_PASSWORD` is required.
 
@@ -117,6 +118,7 @@ To start in read-only mode, set `ACTUAL_READ_ONLY` to `"1"`: only the 11 read to
 | `create_category` / `update_category` / `delete_category` | Create, rename/move/hide or delete categories (optional `transfer_category`; deletion requires preview + `confirm=true`). |
 | `create_category_group` / `update_category_group` / `delete_category_group` | Manage category groups (deletion requires preview + `confirm=true`). |
 | `create_schedule` / `update_schedule` / `delete_schedule` | Manage recurring or one-off scheduled transactions. |
+| `import_transactions` | Import transactions from structured data or CSV/TSV/OFX bank files (path or inline content), with auto-detected European/US formats, configurable column/date/amount mapping, preview via `dry_run=true` by default, Actual rules and deduplication. |
 
 ### Conventions
 
@@ -124,6 +126,15 @@ To start in read-only mode, set `ACTUAL_READ_ONLY` to `"1"`: only the 11 read to
 - **Dates**: `YYYY-MM-DD`.
 - **Tags**: stored in Actual as `#hashtag` in notes. Tags cannot contain whitespace or `#`. `##text` is ignored (Actual escape syntax).
 - **Schedules**: `amount` is signed (negative for a payment/loan). `posts_transaction` defaults to `false`: the schedule is created without automatically posting transactions. `frequency`: `once`, `daily`, `weekly`, `monthly` (default), `yearly`.
+
+### Importing bank statements
+
+`import_transactions` accepts either structured rows (`transactions`) or a CSV/TSV/OFX file (`file_path` or inline `content`). It auto-detects the format, common European encodings (UTF-8/windows-1252), delimiters, preamble rows, date formats and column names, and exposes overrides (`delimiter`, `encoding`, `header_row`, `date_format`, `decimal_separator`, `columns`) for other bank layouts.
+
+- `dry_run` defaults to `true`: a preview is returned without writing to Actual. Call again with `dry_run: false` to import.
+- Extraction is validated row by row; `skip_invalid: true` imports valid rows while reporting skipped ones.
+- Actual rules and duplicate reconciliation are applied by the native import API; `default_cleared`, `reimport_deleted` and `payee_name_normalization` (`original` by default) are configurable.
+- File paths can be restricted to a directory with `ACTUAL_IMPORT_DIR` (recommended).
 
 ## Example workflows
 
