@@ -9,7 +9,7 @@ import {
   type ActualClient,
 } from '../actual/client.js';
 import { amountToCents } from '../actual/format.js';
-import { jsonResult, runTool, toolAnnotations } from './shared.js';
+import { jsonResult, runTool } from './shared.js';
 
 const conditionSchema = z.object({
   field: z
@@ -52,7 +52,7 @@ export function registerRuleTools(server: McpServer, client: ActualClient): void
       title: 'Create a categorization rule',
       description:
         'Create an Actual rule. conditions/actions reference names or IDs; names are resolved to IDs automatically for payee, category, category_group and account. Amount values are in currency units.',
-      annotations: toolAnnotations(),
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
       inputSchema: {
         stage: z.enum(['pre', 'default', 'post']).optional().describe('Rule stage (default: default)'),
         conditions_op: z.enum(['and', 'or']).optional().describe('Combine conditions with and/or (default and)'),
@@ -178,7 +178,7 @@ export function registerRuleTools(server: McpServer, client: ActualClient): void
       title: 'Delete a rule',
       description:
         'Delete a rule by id. Without confirm=true returns a preview; call again with confirm=true to delete.',
-      annotations: toolAnnotations({ destructive: true, idempotent: true }),
+      annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
       inputSchema: {
         rule_id: z.string().min(1),
         confirm: z.boolean().optional(),

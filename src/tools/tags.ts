@@ -11,7 +11,7 @@ import {
   removeTagsFromNotes,
   renameTagInNotes,
 } from '../actual/tags.js';
-import { jsonResult, runTool, toolAnnotations } from './shared.js';
+import { jsonResult, runTool } from './shared.js';
 
 export function registerTagTools(server: McpServer, client: ActualClient): void {
   server.registerTool(
@@ -20,7 +20,7 @@ export function registerTagTools(server: McpServer, client: ActualClient): void 
       title: 'Create managed tag',
       description:
         'Create a managed tag (without #) with optional color and description. Tags are attached to transactions as #tag in notes via apply_tags.',
-      annotations: toolAnnotations(),
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
       inputSchema: {
         tag: z.string().min(1).describe('Tag name, without # and without whitespace'),
         color: z.string().optional().describe('Optional hex color, e.g. #ff8800'),
@@ -53,7 +53,7 @@ export function registerTagTools(server: McpServer, client: ActualClient): void 
       title: 'Update or rename managed tag',
       description:
         'Update a managed tag color/description or rename it. When renaming, transaction notes using #old are rewritten to #new by default.',
-      annotations: toolAnnotations({ idempotent: true }),
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
       inputSchema: {
         tag: z.string().min(1).describe('Current tag name (with or without #) or tag id'),
         new_tag: z.string().optional().describe('New tag name if renaming'),
@@ -129,7 +129,7 @@ export function registerTagTools(server: McpServer, client: ActualClient): void 
       title: 'Delete managed tag',
       description:
         'Delete a managed tag from the tag catalog. This does NOT remove #tag from transaction notes. Requires confirm=true after preview.',
-      annotations: toolAnnotations({ destructive: true, idempotent: true }),
+      annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
       inputSchema: {
         tag: z.string().min(1).describe('Tag name or id'),
         confirm: z.boolean().optional().describe('Must be true to actually delete'),
@@ -163,7 +163,7 @@ export function registerTagTools(server: McpServer, client: ActualClient): void 
       title: 'Apply or remove tags on transactions',
       description:
         'Add and/or remove #tags in the notes of selected transactions. Existing notes and other tags are preserved. Optionally creates missing managed tags in the catalog.',
-      annotations: toolAnnotations({ idempotent: true }),
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
       inputSchema: {
         transaction_ids: z.array(z.string().min(1)).min(1).max(200).describe('Transaction IDs'),
         add: z.array(z.string()).optional().describe('Tags to add (with or without #)'),
