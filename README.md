@@ -1,5 +1,10 @@
 # actual-mcp-bridge
 
+<p align="center">
+  <a href="https://www.npmjs.com/package/actual-mcp-bridge"><img src="https://img.shields.io/npm/v/actual-mcp-bridge" alt="npm version"></a>
+  <a href="https://m8ven.ai/mcp/greenjava/actual-mcp-bridge?s=readme"><img src="https://m8ven.ai/badge/mcp/greenjava/actual-mcp-bridge" alt="M8ven Score"></a>
+</p>
+
 Local MCP server (stdio) for [Actual Budget](https://actualbudget.org/). It connects any MCP-compatible AI client (Claude Desktop, Claude Code, Cursor, OpenCode, etc.) to a hosted Actual instance, including behind **OIDC/Pocket ID**, using an API key or a session token. No additional network exposure is required: the MCP client starts the server locally.
 
 ## Features
