@@ -10,7 +10,7 @@ import {
   type TransactableTransaction,
 } from '../actual/format.js';
 import { parseTags } from '../actual/tags.js';
-import { jsonResult, runTool } from './shared.js';
+import { jsonResult, READ_ONLY_TOOL_ANNOTATIONS, runTool } from './shared.js';
 
 export function registerContextTools(server: McpServer, client: ActualClient): void {
   server.registerTool(
@@ -19,7 +19,7 @@ export function registerContextTools(server: McpServer, client: ActualClient): v
       title: 'Get Actual budget context',
       description:
         'List accounts with balances, category groups/categories, payees, tags and schedules. Start here to resolve names and IDs before other tools.',
-      annotations: { readOnlyHint: true, openWorldHint: false },
+      annotations: READ_ONLY_TOOL_ANNOTATIONS,
       inputSchema: {
         include_closed_accounts: z.boolean().optional().describe('Include closed accounts (default false)'),
         include_hidden_categories: z.boolean().optional().describe('Include hidden categories (default false)'),
@@ -122,7 +122,7 @@ export function registerContextTools(server: McpServer, client: ActualClient): v
       title: 'List tags with usage',
       description:
         'List managed tags with their color/description and count how many transactions currently carry each #tag in notes.',
-      annotations: { readOnlyHint: true, openWorldHint: false },
+      annotations: READ_ONLY_TOOL_ANNOTATIONS,
       inputSchema: {
         include_unmanaged: z
           .boolean()
@@ -163,7 +163,7 @@ export function registerContextTools(server: McpServer, client: ActualClient): v
     {
       title: 'List categorization rules',
       description: 'List all actual rules (conditions and actions) used to categorize transactions.',
-      annotations: { readOnlyHint: true, openWorldHint: false },
+      annotations: READ_ONLY_TOOL_ANNOTATIONS,
       inputSchema: {},
     },
     async () =>

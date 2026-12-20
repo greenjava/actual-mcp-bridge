@@ -14,7 +14,7 @@ import {
   type ParseOptions,
   type ParseResult,
 } from '../importers/parse.js';
-import { jsonResult, runTool } from './shared.js';
+import { jsonResult, runTool, toolAnnotations } from './shared.js';
 
 const MAX_IMPORT_FILE_BYTES = 20 * 1024 * 1024;
 const MAX_IMPORT_ROWS = 5000;
@@ -116,7 +116,7 @@ export function registerImportTools(
       title: 'Import bank transactions',
       description:
         'Import transactions into an Actual account from structured data or a CSV/TSV/OFX bank file (path or inline content). Supports French/European formats (semicolon, comma decimals, DD/MM/YYYY, preamble lines) and generic column mapping. Use dry_run=true (default) for a preview before calling again with dry_run=false. Actual rules and duplicate reconciliation are applied.',
-      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false },
+      annotations: toolAnnotations(),
       inputSchema: {
         account: z.string().min(1).describe('Target account name or id'),
         file_path: z

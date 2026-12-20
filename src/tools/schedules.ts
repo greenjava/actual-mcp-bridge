@@ -20,7 +20,9 @@ import {
   assertDate,
   assertOptionalDate,
   jsonResult,
+  READ_ONLY_TOOL_ANNOTATIONS,
   runTool,
+  toolAnnotations,
 } from './shared.js';
 
 const dateField = z.string().describe('Date YYYY-MM-DD');
@@ -103,7 +105,7 @@ export function registerScheduleTools(
       title: 'List schedules',
       description:
         'List all scheduled transactions (recurring or one-off) with account, payee, signed amount in currency units, recurrence and next date.',
-      annotations: { readOnlyHint: true, openWorldHint: false },
+      annotations: READ_ONLY_TOOL_ANNOTATIONS,
       inputSchema: {},
     },
     async () =>
@@ -141,7 +143,7 @@ export function registerScheduleTools(
       title: 'Preview schedule occurrence dates',
       description:
         'Return upcoming occurrence dates for an existing schedule using its recurrence (does not modify anything).',
-      annotations: { readOnlyHint: true, openWorldHint: false },
+      annotations: READ_ONLY_TOOL_ANNOTATIONS,
       inputSchema: {
         schedule: z.string().min(1).describe('Schedule name or id'),
         start: z.string().optional().describe('Start date YYYY-MM-DD (default today)'),
@@ -189,7 +191,7 @@ export function registerScheduleTools(
       title: 'Create a scheduled transaction',
       description:
         'Create a recurring (or one-off) scheduled transaction, e.g. a loan payment. amount is signed in currency units (negative = payment/expense, positive = income). posts_transaction defaults to false (it will not auto-post without user action in Actual).',
-      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false },
+      annotations: toolAnnotations(),
       inputSchema: {
         name: z.string().min(1).describe('Unique schedule name'),
         account: z.string().min(1).describe('Account name or id'),
@@ -258,7 +260,7 @@ export function registerScheduleTools(
       title: 'Update a scheduled transaction',
       description:
         'Update fields of an existing schedule. To change recurrence provide start_date plus frequency/interval/end_mode as needed.',
-      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false },
+      annotations: toolAnnotations({ idempotent: true }),
       inputSchema: {
         schedule: z.string().min(1).describe('Schedule name or id'),
         name: z.string().min(1).optional(),
@@ -342,7 +344,7 @@ export function registerScheduleTools(
       title: 'Delete a scheduled transaction',
       description:
         'Delete a schedule. Without confirm=true returns a preview and changes nothing; call again with confirm=true to delete.',
-      annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false },
+      annotations: toolAnnotations({ destructive: true, idempotent: true }),
       inputSchema: {
         schedule: z.string().min(1).describe('Schedule name or id'),
         confirm: z.boolean().optional(),
@@ -388,7 +390,7 @@ export function registerScheduleTools(
       title: 'Analyze a loan',
       description:
         'Analyze loan payments (by tag, payee, category, account and/or schedule): totals, average monthly payment, matching schedules, next occurrences, and an optional payoff projection from a remaining balance and annual interest rate.',
-      annotations: { readOnlyHint: true, openWorldHint: false },
+      annotations: READ_ONLY_TOOL_ANNOTATIONS,
       inputSchema: {
         tag: z.string().optional().describe('Tag in transaction notes, e.g. pret-immo'),
         payee: z.string().optional().describe('Payee name or id'),

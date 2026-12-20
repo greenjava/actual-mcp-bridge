@@ -21,7 +21,9 @@ import {
   assertOptionalDate,
   jsonResult,
   monthString,
+  READ_ONLY_TOOL_ANNOTATIONS,
   runTool,
+  toolAnnotations,
 } from './shared.js';
 
 function inDateRange(transaction: FlatTransaction, start?: string, end?: string): boolean {
@@ -66,7 +68,7 @@ export function registerTransactionTools(
       title: 'Search transactions',
       description:
         'Search budget transactions with filters (account, dates, payee, category, tag, amount, uncategorized). Returns normalized transactions with names, IDs, tags and decimal amounts.',
-      annotations: { readOnlyHint: true, openWorldHint: false },
+      annotations: READ_ONLY_TOOL_ANNOTATIONS,
       inputSchema: {
         account: z.string().optional().describe('Account name or id'),
         start_date: z.string().optional().describe('Start date YYYY-MM-DD (inclusive)'),
@@ -155,7 +157,7 @@ export function registerTransactionTools(
       title: 'Update a transaction',
       description:
         'Update fields on one transaction (category, payee, notes, cleared, amount, date). Use apply_tags to modify tags without overwriting notes.',
-      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false },
+      annotations: toolAnnotations({ idempotent: true }),
       inputSchema: {
         transaction_id: z.string().min(1),
         category: z.string().nullable().optional().describe('Category name/id, or null to clear'),
@@ -245,7 +247,7 @@ export function registerTransactionTools(
       title: 'Bulk update transaction fields',
       description:
         'Update category, payee and/or cleared flag on up to 200 transactions by ID in one operation.',
-      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false },
+      annotations: toolAnnotations({ idempotent: true }),
       inputSchema: {
         transaction_ids: z.array(z.string().min(1)).min(1).max(200),
         category: z.string().optional().describe('Category name or id'),
@@ -305,7 +307,7 @@ export function registerTransactionTools(
       title: 'Summarize transactions',
       description:
         'Aggregate transactions by category, payee, account, month or tag over a date range. By default excludes income and transfers; amounts are signed decimal currency units.',
-      annotations: { readOnlyHint: true, openWorldHint: false },
+      annotations: READ_ONLY_TOOL_ANNOTATIONS,
       inputSchema: {
         start_date: z.string().optional().describe('Start YYYY-MM-DD (default Jan 1 of current year)'),
         end_date: z.string().optional().describe('End YYYY-MM-DD (default today)'),
@@ -414,7 +416,7 @@ export function registerTransactionTools(
       title: 'Monthly income and expenses',
       description:
         'Income, expenses and net per month for the last N months (transfers excluded by default). Amounts are decimal currency units.',
-      annotations: { readOnlyHint: true, openWorldHint: false },
+      annotations: READ_ONLY_TOOL_ANNOTATIONS,
       inputSchema: {
         months: z.number().int().min(1).max(36).optional().describe('Number of months (default 6)'),
         end_date: z.string().optional().describe('End date YYYY-MM-DD (default today)'),
@@ -474,7 +476,7 @@ export function registerTransactionTools(
       title: 'Budget month overview',
       description:
         'Budgeted, spent and remaining balance per category group/category for a month (YYYY-MM). Amounts are decimal currency units.',
-      annotations: { readOnlyHint: true, openWorldHint: false },
+      annotations: READ_ONLY_TOOL_ANNOTATIONS,
       inputSchema: {
         month: z.string().optional().describe('YYYY-MM (default current month)'),
         include_hidden_categories: z.boolean().optional(),
@@ -508,7 +510,7 @@ export function registerTransactionTools(
       title: 'Run ActualQL query (read-only)',
       description:
         'Execute a read-only ActualQL query on a budget table (transactions, accounts, categories, payees, tags, schedules, rules, budget tables...). Supports filter, select, group_by, order_by, limit, offset.',
-      annotations: { readOnlyHint: true, openWorldHint: false },
+      annotations: READ_ONLY_TOOL_ANNOTATIONS,
       inputSchema: {
         table: z.string().min(1).describe('Table name, e.g. transactions'),
         filter: z.record(z.string(), z.unknown()).optional().describe('ActualQL filter expression'),

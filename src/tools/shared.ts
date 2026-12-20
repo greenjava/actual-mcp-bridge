@@ -1,5 +1,28 @@
 import type { CallToolResult } from '@modelcontextprotocol/server';
 
+export type ToolAnnotations = {
+  readOnlyHint: boolean;
+  destructiveHint: boolean;
+  idempotentHint: boolean;
+  openWorldHint: boolean;
+};
+
+export function toolAnnotations(
+  options: { readOnly?: boolean; destructive?: boolean; idempotent?: boolean } = {},
+): ToolAnnotations {
+  return {
+    readOnlyHint: options.readOnly ?? false,
+    destructiveHint: options.destructive ?? false,
+    idempotentHint: options.idempotent ?? false,
+    openWorldHint: false,
+  };
+}
+
+export const READ_ONLY_TOOL_ANNOTATIONS = toolAnnotations({
+  readOnly: true,
+  idempotent: true,
+});
+
 export function jsonResult(data: unknown): CallToolResult {
   return {
     content: [{ type: 'text', text: JSON.stringify(data, null, 2) }],

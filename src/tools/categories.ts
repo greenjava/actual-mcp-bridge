@@ -10,7 +10,7 @@ import {
   flattenTransactions,
   type TransactableTransaction,
 } from '../actual/format.js';
-import { jsonResult, runTool } from './shared.js';
+import {jsonResult, runTool, toolAnnotations} from './shared.js';
 
 function normalize(value: string): string {
   return value.trim().toLowerCase();
@@ -48,7 +48,7 @@ export function registerCategoryTools(server: McpServer, client: ActualClient): 
       title: 'Create a category group',
       description:
         'Create a new expense category group. Group names must be unique. Use create_category to add categories to it.',
-      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false },
+      annotations: toolAnnotations(),
       inputSchema: {
         name: z.string().min(1).describe('Unique category group name'),
         hidden: z.boolean().optional().describe('Create hidden (default false)'),
@@ -83,7 +83,7 @@ export function registerCategoryTools(server: McpServer, client: ActualClient): 
     {
       title: 'Update a category group',
       description: 'Rename or hide/show an existing category group.',
-      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false },
+      annotations: toolAnnotations({ idempotent: true }),
       inputSchema: {
         group: z.string().min(1).describe('Category group name or id'),
         new_name: z.string().min(1).optional().describe('New group name'),
@@ -132,7 +132,7 @@ export function registerCategoryTools(server: McpServer, client: ActualClient): 
       title: 'Delete a category group',
       description:
         'Delete a category group and its categories. Without confirm=true returns a preview; call again with confirm=true to delete. Optionally transfer transactions/budget to another category via transfer_category.',
-      annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false },
+      annotations: toolAnnotations({ destructive: true, idempotent: true }),
       inputSchema: {
         group: z.string().min(1).describe('Category group name or id'),
         transfer_category: z
@@ -222,7 +222,7 @@ export function registerCategoryTools(server: McpServer, client: ActualClient): 
       title: 'Create a category',
       description:
         'Create a new category in an existing category group. Category names must be unique within the group.',
-      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false },
+      annotations: toolAnnotations(),
       inputSchema: {
         name: z.string().min(1).describe('Category name'),
         group: z.string().min(1).describe('Category group name or id'),
@@ -278,7 +278,7 @@ export function registerCategoryTools(server: McpServer, client: ActualClient): 
       title: 'Update a category',
       description:
         'Rename a category, move it to another category group, or hide/show it.',
-      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false },
+      annotations: toolAnnotations({ idempotent: true }),
       inputSchema: {
         category: z.string().min(1).describe('Category name or id'),
         new_name: z.string().min(1).optional().describe('New category name'),
@@ -339,7 +339,7 @@ export function registerCategoryTools(server: McpServer, client: ActualClient): 
       title: 'Delete a category',
       description:
         'Delete a category. Without confirm=true returns a preview; call again with confirm=true to delete. Optionally move transactions/budget to transfer_category.',
-      annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false },
+      annotations: toolAnnotations({ destructive: true, idempotent: true }),
       inputSchema: {
         category: z.string().min(1).describe('Category name or id'),
         transfer_category: z
