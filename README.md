@@ -11,7 +11,7 @@ Local MCP server (stdio) for [Actual Budget](https://actualbudget.org/). It conn
 
 - **OIDC-compatible authentication**: per-budget API key (`ACTUAL_SESSION_TOKEN`, alias `ACTUAL_API_KEY`) or browser session token. Server password is also supported for non-OIDC instances.
 - **Analysis**: transaction search, summaries by category/payee/account/month/tag, monthly income/expense summary, monthly budget overview, read-only ActualQL queries.
-- **Organization**: categorization, payees, notes, categorization rules, tag management.
+- **Organization**: categorization, payees (including duplicate detection and merging), notes, categorization rules, tag management.
 - **Tags/labels**: managed tags (`create_tag`, `update_tag`, `delete_tag`) and applying/removing `#tags` in transaction notes (`apply_tags`) without overwriting the rest of the notes.
 - **Schedules & loans**: list, create, update and delete recurring or one-off schedules, preview occurrence dates, loan analysis with repayment projection.
 - **Safety**: read-only mode (`ACTUAL_READ_ONLY=1`) that completely hides write tools, two-step deletions (preview + `confirm=true`), local cache created with `0700`, serialized writes synced to Actual.
@@ -50,6 +50,7 @@ Environment variables:
 | `ACTUAL_DATA_DIR` | no | Base local budget cache (default: `$XDG_DATA_HOME/actual-mcp-bridge` or `~/.local/share/actual-mcp-bridge`). When unset, each server process uses an isolated subdirectory to avoid concurrent MCP instances sharing a cache; when set explicitly, that directory is used as-is. |
 | `ACTUAL_READ_ONLY` | no | `1`/`true` to hide all write tools (default: `false`) |
 | `ACTUAL_IMPORT_DIR` | no | Optional directory restricting file paths accepted by `import_transactions` |
+| `ACTUAL_PAYEE_IGNORE_WORDS` | no | Optional comma-separated words/phrases stripped by `find_duplicate_payees` |
 
 \* `ACTUAL_SESSION_TOKEN` or `ACTUAL_PASSWORD` is required.
 
@@ -110,6 +111,8 @@ To start in read-only mode, set `ACTUAL_READ_ONLY` to `"1"`: only the 11 read to
 | `list_schedules` | List scheduled transactions. |
 | `preview_schedule_dates` | Upcoming occurrence dates for a schedule. |
 | `loan_summary` | Analyze loan payments and project repayment. |
+| `list_payees` | List payees with transaction counts, optional name search and unused filter. |
+| `find_duplicate_payees` | Detect duplicate payees by normalized names (dates/long numbers stripped, configurable ignore words) and suggest merge targets. |
 
 ### Write (hidden in read-only mode)
 
@@ -124,6 +127,9 @@ To start in read-only mode, set `ACTUAL_READ_ONLY` to `"1"`: only the 11 read to
 | `create_category_group` / `update_category_group` / `delete_category_group` | Manage category groups (deletion requires preview + `confirm=true`). |
 | `create_schedule` / `update_schedule` / `delete_schedule` | Manage recurring or one-off scheduled transactions. |
 | `import_transactions` | Import transactions from structured data or CSV/TSV/OFX bank files (path or inline content), with auto-detected European/US formats, configurable column/date/amount mapping, preview via `dry_run=true` by default, Actual rules and deduplication. |
+| `update_payee` | Rename a payee (non-transfer payees only, unique names enforced). |
+| `merge_payees` | Merge source payees into a target payee with optional target rename (preview + `confirm=true`). |
+| `delete_payee` | Delete an unused payee only when it has no transactions, schedules or rule references (preview + `confirm=true`). |
 
 ### Conventions
 

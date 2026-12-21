@@ -11,6 +11,7 @@ export type Config = {
   dataDirExplicit: boolean;
   readOnly: boolean;
   importDir?: string;
+  payeeIgnoreWords?: string[];
 };
 
 function parseBoolean(value: string | undefined, defaultValue = false): boolean {
@@ -27,6 +28,15 @@ function defaultDataDir(): string {
     return join(xdgDataHome, 'actual-mcp-bridge');
   }
   return join(homedir(), '.local', 'share', 'actual-mcp-bridge');
+}
+
+function parseList(value: string | undefined): string[] | undefined {
+  if (!value) return undefined;
+  const items = value
+    .split(',')
+    .map(item => item.trim())
+    .filter(Boolean);
+  return items.length > 0 ? items : undefined;
 }
 
 function optional(value: string | undefined): string | undefined {
@@ -75,5 +85,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     dataDirExplicit: explicitDataDir !== undefined,
     readOnly: parseBoolean(env.ACTUAL_READ_ONLY, false),
     importDir: optional(env.ACTUAL_IMPORT_DIR),
+    payeeIgnoreWords: parseList(env.ACTUAL_PAYEE_IGNORE_WORDS),
   };
 }

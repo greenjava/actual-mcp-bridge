@@ -7,7 +7,9 @@ import { registerTools } from '../src/tools/register.js';
 
 const READ_ONLY_TOOLS = [
   'budget_overview',
+  'find_duplicate_payees',
   'get_context',
+  'list_payees',
   'list_rules',
   'list_schedules',
   'list_tags',
@@ -32,6 +34,8 @@ const EXPECTED_HINTS: Record<string, [boolean, boolean, boolean, boolean]> = {
   list_schedules: [true, false, true, false],
   preview_schedule_dates: [true, false, true, false],
   loan_summary: [true, false, true, false],
+  list_payees: [true, false, true, false],
+  find_duplicate_payees: [true, false, true, false],
   create_category_group: [false, false, false, false],
   update_category_group: [false, false, true, false],
   delete_category_group: [false, true, true, false],
@@ -50,6 +54,9 @@ const EXPECTED_HINTS: Record<string, [boolean, boolean, boolean, boolean]> = {
   apply_tags: [false, false, true, false],
   update_transaction: [false, false, true, false],
   bulk_update_transactions: [false, false, true, false],
+  update_payee: [false, false, true, false],
+  merge_payees: [false, true, true, false],
+  delete_payee: [false, true, true, false],
 };
 
 const baseConfig: Config = {
@@ -86,10 +93,10 @@ function expectedAnnotations(hints: [boolean, boolean, boolean, boolean]) {
   };
 }
 
-test('registers all 29 MCP tools with complete explicit boolean hints', () => {
+test('registers all 34 MCP tools with complete explicit boolean hints', () => {
   const tools = captureTools(baseConfig);
   assert.deepEqual([...tools.keys()].toSorted(), Object.keys(EXPECTED_HINTS).toSorted());
-  assert.equal(tools.size, 29);
+  assert.equal(tools.size, 34);
   for (const [name, hints] of Object.entries(EXPECTED_HINTS)) {
     const annotations = tools.get(name) as Record<string, unknown>;
     assert.deepEqual(annotations, expectedAnnotations(hints), `annotations for ${name}`);
@@ -99,7 +106,7 @@ test('registers all 29 MCP tools with complete explicit boolean hints', () => {
   }
 });
 
-test('read-only mode only registers the 11 read tools', () => {
+test('read-only mode only registers the 13 read tools', () => {
   const tools = captureTools({ ...baseConfig, readOnly: true });
   assert.deepEqual([...tools.keys()].toSorted(), [...READ_ONLY_TOOLS].toSorted());
   for (const name of READ_ONLY_TOOLS) {

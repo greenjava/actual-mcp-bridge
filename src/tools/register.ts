@@ -4,6 +4,7 @@ import type { Config } from '../config.js';
 import { registerCategoryTools } from './categories.js';
 import { registerContextTools } from './context.js';
 import { registerImportTools } from './import.js';
+import { registerPayeeTools } from './payees.js';
 import { registerRuleTools } from './rules.js';
 import { registerScheduleTools } from './schedules.js';
 import { registerTagTools } from './tags.js';
@@ -17,6 +18,7 @@ export function registerTools(
   registerContextTools(server, client);
   registerTransactionTools(server, client, config.readOnly);
   registerScheduleTools(server, client, config.readOnly);
+  registerPayeeTools(server, client, config.readOnly, config.payeeIgnoreWords ?? []);
   if (!config.readOnly) {
     registerCategoryTools(server, client);
     registerImportTools(server, client, config);

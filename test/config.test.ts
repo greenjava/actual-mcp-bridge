@@ -60,6 +60,16 @@ test('loadConfig rejects missing or invalid values', () => {
   );
 });
 
+test('loadConfig parses optional import dir and payee ignore words', () => {
+  const config = loadConfig({
+    ...baseEnv,
+    ACTUAL_IMPORT_DIR: '/tmp/imports',
+    ACTUAL_PAYEE_IGNORE_WORDS: 'card number, carte numero',
+  });
+  assert.equal(config.importDir, '/tmp/imports');
+  assert.deepEqual(config.payeeIgnoreWords, ['card number', 'carte numero']);
+});
+
 test('loadConfig parses readOnly and encryption password', () => {
   const config = loadConfig({
     ...baseEnv,
